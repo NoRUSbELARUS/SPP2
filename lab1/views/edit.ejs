@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Редактирование книги | <%= book.title %></title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <header class="app-header" style="margin-bottom: 20px;">
+      <a href="/" class="btn btn-secondary btn-sm" style="margin-bottom: 16px;">
+        ← Вернуться к списку книг
+      </a>
+      <div class="brand-title">
+        <div>
+          <h1>Редактирование книги</h1>
+          <p class="brand-subtitle">Изменение параметров книги, статуса, срока и прикрепленных файлов</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="card edit-view-card">
+      <form action="/edit/<%= book.id %>" method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+
+          <div class="form-group col-12">
+            <label for="edit-title" class="label-required">Название книги</label>
+            <input type="text" id="edit-title" name="title" value="<%= book.title %>" required>
+          </div>
+
+          <div class="form-group col-12">
+            <label for="edit-author" class="label-required">Автор</label>
+            <input type="text" id="edit-author" name="author" value="<%= book.author %>" required>
+          </div>
+
+          <div class="form-group col-12">
+            <label for="edit-desc">Краткое описание / Заметки</label>
+            <textarea id="edit-desc" name="description" rows="3"><%= book.description || '' %></textarea>
+          </div>
+
+          <!-- Выбор статуса с PNG-иконками -->
+          <div class="form-group col-12">
+            <label>Статус прочтения</label>
+            <div class="status-selector-group">
+              <label class="status-option">
+                <input type="radio" name="status" value="plan" <%= book.status === 'plan' ? 'checked' : '' %>>
+                <span class="status-option-content plan">
+                  <img src="/icons/pinicon.png" alt="" class="status-option-icon">
+                  <span>В планах</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="reading" <%= book.status === 'reading' ? 'checked' : '' %>>
+                <span class="status-option-content reading">
+                  <img src="/icons/timewatch.png" alt="" class="status-option-icon">
+                  <span>Читаю</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="read" <%= book.status === 'read' ? 'checked' : '' %>>
+                <span class="status-option-content read">
+                  <img src="/icons/tickicon.png" alt="" class="status-option-icon">
+                  <span>Прочитано</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group col-12">
+            <label for="edit-dueDate">Ожидаемая дата завершения</label>
+            <input type="date" id="edit-dueDate" name="dueDate" value="<%= book.dueDate || '' %>">
+          </div>
+
+          <!-- Секция управления файлом -->
+          <div class="form-group col-12" style="margin-top: 10px;">
+            <label>Прикрепленный файл</label>
+            
+            <% if (book.file) { %>
+              <div class="current-file-box">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span><%= book.file.isImage ? '🖼' : '📄' %></span>
+                  <div>
+                    <strong><%= book.file.originalName %></strong>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);">
+                      <%= formatFileSize(book.file.size) %>
+                    </div>
+                  </div>
+                </div>
+
+                <label class="checkbox-label">
+                  <input type="checkbox" name="removeFile" value="true">
+                  Удалить файл
+                </label>
+              </div>
+            <% } %>
+
+            <div class="file-upload-wrapper">
+              <input type="file" name="file" accept="image/*,.pdf,.epub,.fb2,.doc,.docx,.txt">
+              <div class="file-upload-hint">
+                <%= book.file ? 'Выберите новый файл, если хотите заменить текущий' : 'Прикрепите обложку, PDF, конспект или электронную книгу' %>
+              </div>
+            </div>
+          </div>
+
+          <!-- Кнопки управления -->
+          <div class="form-group col-12 edit-actions">
+            <a href="/" class="btn btn-secondary">Отмена</a>
+            <button type="submit" class="btn btn-primary">
+              Сохранить изменения
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </div>
+
+  </div>
+</body>
+
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Трекер книг | Серверный рендеринг (SSR Express + EJS)</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- Шапка приложения -->
+    <header class="app-header">
+      <div class="brand-wrapper">
+        <div class="brand-title">
+          <div>
+            <h1>Трекер чтения книг</h1>
+            <p class="brand-subtitle">Учет книг, статусы прочтения, сроки и прикрепление материалов</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Статистика по статусам -->
+      <div class="stats-grid">
+        <div class="stat-card stat-all">
+          <div class="stat-info">
+            <span class="stat-label">Всего книг</span>
+            <div class="stat-value">
+              <%= stats.all %>
+            </div>
+          </div>
+          <div class="stat-badge-icon">
+            <img src="/icons/bookicon.png" alt="Всего книг" class="stat-icon-img">
+          </div>
+        </div>
+
+        <div class="stat-card stat-plan">
+          <div class="stat-info">
+            <span class="stat-label">В планах</span>
+            <div class="stat-value">
+              <%= stats.plan %>
+            </div>
+          </div>
+          <div class="stat-badge-icon">
+            <img src="/icons/pinicon.png" alt="В планах" class="stat-icon-img">
+          </div>
+        </div>
+
+        <div class="stat-card stat-reading">
+          <div class="stat-info">
+            <span class="stat-label">В процессе чтения</span>
+            <div class="stat-value">
+              <%= stats.reading %>
+            </div>
+          </div>
+          <div class="stat-badge-icon">
+            <img src="/icons/timewatch.png" alt="В процессе чтения" class="stat-icon-img">
+          </div>
+        </div>
+
+        <div class="stat-card stat-read">
+          <div class="stat-info">
+            <span class="stat-label">Прочитано</span>
+            <div class="stat-value">
+              <%= stats.read %>
+            </div>
+          </div>
+          <div class="stat-badge-icon">
+            <img src="/icons/tickicon.png" alt="Прочитано" class="stat-icon-img">
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Секция: Добавить новую книгу (через отправку формы) -->
+    <section class="card">
+      <h2 class="card-title">Добавить книгу в трекер</h2>
+
+      <form action="/add-book" method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+
+          <div class="form-group col-6">
+            <label for="book-title" class="label-required">Название книги</label>
+            <input type="text" id="book-title" name="title" placeholder="Например: Чистый код" required>
+          </div>
+
+          <div class="form-group col-6">
+            <label for="book-author" class="label-required">Автор</label>
+            <input type="text" id="book-author" name="author" placeholder="Например: Роберт Мартин" required>
+          </div>
+
+          <div class="form-group col-12">
+            <label for="book-desc">Краткое описание / Заметки</label>
+            <textarea id="book-desc" name="description"
+              placeholder="О чем книга, ключевые идеи или цели чтения..."></textarea>
+          </div>
+
+          <!-- Выбор статуса с иконками через переключатели (Radio Cards) -->
+          <div class="form-group col-6">
+            <label>Статус выполнения</label>
+            <div class="status-selector-group">
+              <label class="status-option">
+                <input type="radio" name="status" value="plan" checked>
+                <span class="status-option-content plan">
+                  <img src="/icons/pinicon.png" alt="" class="status-option-icon">
+                  <span>В планах</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="reading">
+                <span class="status-option-content reading">
+                  <img src="/icons/timewatch.png" alt="" class="status-option-icon">
+                  <span>Читаю</span>
+                </span>
+              </label>
+
+              <label class="status-option">
+                <input type="radio" name="status" value="read">
+                <span class="status-option-content read">
+                  <img src="/icons/tickicon.png" alt="" class="status-option-icon">
+                  <span>Прочитано</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group col-3">
+            <label for="book-dueDate">Ожидаемая дата завершения</label>
+            <input type="date" id="book-dueDate" name="dueDate">
+          </div>
+
+          <div class="form-group col-3">
+            <label>Прикрепить файл</label>
+            <input type="file" name="file" accept="image/*,.pdf,.epub,.fb2,.doc,.docx,.txt">
+          </div>
+
+          <div class="form-group col-12" style="margin-top: 8px;">
+            <button type="submit" class="btn btn-primary">
+              <span>Добавить книгу</span>
+            </button>
+          </div>
+
+        </div>
+      </form>
+    </section>
+
+    <!-- Панель фильтрации по статусу и поиск -->
+    <section class="filter-bar-container">
+      <nav class="filter-nav" aria-label="Фильтрация по статусу">
+        <a href="/?status=all" class="filter-tab <%= currentStatus === 'all' ? 'active' : '' %>">
+          <img src="/icons/bookicon.png" alt="" class="tab-icon-img">
+          Все книги <span class="filter-counter">
+            <%= stats.all %>
+          </span>
+        </a>
+        <a href="/?status=plan" class="filter-tab <%= currentStatus === 'plan' ? 'active' : '' %>">
+          <img src="/icons/pinicon.png" alt="" class="tab-icon-img">
+          В планах <span class="filter-counter">
+            <%= stats.plan %>
+          </span>
+        </a>
+        <a href="/?status=reading" class="filter-tab <%= currentStatus === 'reading' ? 'active' : '' %>">
+          <img src="/icons/timewatch.png" alt="" class="tab-icon-img">
+          Читаю <span class="filter-counter">
+            <%= stats.reading %>
+          </span>
+        </a>
+        <a href="/?status=read" class="filter-tab <%= currentStatus === 'read' ? 'active' : '' %>">
+          <img src="/icons/tickicon.png" alt="" class="tab-icon-img">
+          Прочитано <span class="filter-counter">
+            <%= stats.read %>
+          </span>
+        </a>
+      </nav>
+
+      <form action="/" method="GET" class="search-form">
+        <input type="hidden" name="status" value="<%= currentStatus %>">
+        <div class="search-input-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" name="search" value="<%= searchQuery %>" placeholder="Поиск по названию или автору...">
+        </div>
+        <% if (searchQuery) { %>
+          <a href="/?status=<%= currentStatus %>" class="btn btn-secondary btn-sm" title="Сбросить поиск">✕</a>
+        <% } %>
+      </form>
+    </section>
+
+    <!-- Список книг -->
+    <main>
+      <% if (books.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state-icon">📭</div>
+          <h3>Книги не найдены</h3>
+          <% if (searchQuery) { %>
+            <p>По запросу «<%= searchQuery %>» ничего не найдено в категории «<%= currentStatus === 'all' ? 'Все' : currentStatus %>».</p>
+            <a href="/?status=<%= currentStatus %>" class="btn btn-secondary btn-sm">Сбросить поиск</a>
+          <% } else { %>
+            <p>В этой категории пока нет ни одной книги. Добавьте первую книгу через форму выше!</p>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="books-list">
+          <% books.forEach(book => { %>
+            <% const dateInfo = getDateStatus(book.dueDate, book.status); %>
+
+            <article class="book-card status-<%= book.status %>">
+              <div>
+                <!-- Верхняя часть карточки со статусом и PNG-иконкой -->
+                <div class="card-header-meta">
+                  <h3 class="book-title">
+                    <%= book.title %>
+                  </h3>
+
+                  <% if (book.status === 'plan') { %>
+                    <span class="badge badge-plan">
+                      <img src="/icons/pinicon.png" alt="" class="badge-icon-img">
+                      В планах
+                    </span>
+                  <% } else if (book.status === 'reading') { %>
+                    <span class="badge badge-reading">
+                      <img src="/icons/timewatch.png" alt="" class="badge-icon-img">
+                      Читаю
+                    </span>
+                  <% } else if (book.status === 'read') { %>
+                    <span class="badge badge-read">
+                      <img src="/icons/tickicon.png" alt="" class="badge-icon-img">
+                      Прочитано
+                    </span>
+                  <% } %>
+                </div>
+
+                <div class="book-author">
+                  <span>✍ <%= book.author || 'Автор не указан' %></span>
+                </div>
+
+                <!-- Метаданные даты / срока выполнения -->
+                <div class="due-meta">
+                  <div class="due-date-text">
+                    <span>🗓 Срок:</span>
+                    <strong>
+                      <%= formatDate(book.dueDate) || 'Без срока' %>
+                    </strong>
+                  </div>
+
+                  <% if (book.dueDate || book.status === 'read') { %>
+                    <span class="due-pill <%= dateInfo.type %>">
+                      <%= dateInfo.label %>
+                    </span>
+                  <% } %>
+                </div>
+
+                <!-- Описание / заметки -->
+                <% if (book.description) { %>
+                  <p class="book-description">
+                    <%= book.description %>
+                  </p>
+                <% } %>
+
+                <!-- Прикрепленный файл / обложка -->
+                <% if (book.file) { %>
+                  <div class="attachment-box">
+                    <% if (book.file.isImage) { %>
+                      <img src="/uploads/<%= book.file.filename %>" alt="Обложка книги <%= book.title %>"
+                        class="attachment-preview-img">
+                    <% } else { %>
+                      <div class="attachment-icon">📄</div>
+                    <% } %>
+
+                    <div class="attachment-details">
+                      <div class="attachment-filename" title="<%= book.file.originalName %>">
+                        <%= book.file.originalName %>
+                      </div>
+                      <div class="attachment-meta">
+                        <%= formatFileSize(book.file.size) %>
+                      </div>
+                      <a href="/download/<%= book.id %>" class="btn-download">
+                        ⬇ Скачать файл
+                      </a>
+                    </div>
+                  </div>
+                <% } %>
+              </div>
+
+              <!-- Нижняя панель действий (все через формы) -->
+              <div class="card-actions">
+                <!-- Форма быстрого изменения статуса -->
+                <form action="/update-status" method="POST" class="status-change-form">
+                  <input type="hidden" name="id" value="<%= book.id %>">
+                  <input type="hidden" name="currentStatus" value="<%= currentStatus %>">
+                  <select name="newStatus" class="status-select-sm" onchange="this.form.submit()">
+                    <option value="plan" <%= book.status === 'plan' ? 'selected' : '' %>>В планах</option>
+                    <option value="reading" <%= book.status === 'reading' ? 'selected' : '' %>>Читаю</option>
+                    <option value="read" <%= book.status === 'read' ? 'selected' : '' %>>Прочитано</option>
+                  </select>
+                  <noscript>
+                    <button type="submit" class="btn btn-secondary btn-sm">OK</button>
+                  </noscript>
+                </form>
+
+                <div class="card-button-group">
+                  <!-- Кнопка редактирования -->
+                  <a href="/edit/<%= book.id %>" class="btn btn-secondary btn-sm" title="Редактировать книгу">
+                    Редактировать
+                  </a>
+
+                  <!-- Форма удаления -->
+                  <form action="/delete-book" method="POST"
+                    onsubmit="return confirm('Вы уверены, что хотите удалить книгу «<%= book.title %>»?');">
+                    <input type="hidden" name="id" value="<%= book.id %>">
+                    <input type="hidden" name="currentStatus" value="<%= currentStatus %>">
+                    <button type="submit" class="btn btn-danger btn-sm" title="Удалить книгу">
+                      Удалить
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </main>
+
+  </div>
+</body>
+
+</html>
