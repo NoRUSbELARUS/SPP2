@@ -1,0 +1,19 @@
+{
+  "name": "spplab-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "REST API для лабораторной работы: CRUD товаров с загрузкой файлов",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "pg": "^8.13.3",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.6.7"
+  }
+}

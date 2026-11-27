@@ -1,0 +1,41 @@
+import { HttpError } from '../errors.js';
+
+/**
+ * Проверяет часть запроса (body / params / query) по Zod-схеме.
+ * При ошибке передаёт 400 с подробностями по каждому полю.
+ */
+export function validate(schema, source = 'body') {
+  return (req, res, next) => {
+    const result = schema.safeParse(req[source]);
+
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => ({
+        field: issue.path.join('.') || 'form',
+        message: issue.message,
+      }));
+      return next(
+        new HttpError(400, 'Проверьте правильность заполнения полей', details),
+      );
+    }
+
+    req[source] = result.data;
+    next();
+  };
+}
+
+/** Проверяет параметр маршрута :id (отдельно от остальных params). */
+export function validateId(schema) {
+  return (req, res, next) => {
+    const result = schema.safeParse(req.params.id);
+    if (!result.success) {
+      return next(
+        new HttpError(400, 'Некорректный ID товара', result.error.issues.map((issue) => ({
+          field: 'id',
+          message: issue.message,
+        }))),
+      );
+    }
+    req.params.id = result.data;
+    next();
+  };
+}
