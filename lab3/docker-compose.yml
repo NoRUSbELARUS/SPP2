@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lab}
+      POSTGRES_DB: ${POSTGRES_DB:-spplab}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lab} -d ${POSTGRES_DB:-spplab}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  api:
+    build: ./server
+    environment:
+      PORT: 3000
+      DATABASE_URL: postgres://${POSTGRES_USER:-lab}:${POSTGRES_PASSWORD:-lab}@db:5432/${POSTGRES_DB:-spplab}
+      # Демо-значение длиннее 32 символов, чтобы сборка стартовала из коробки;
+      # для реального прода задайте свой секрет в .env (см. .env.example).
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-set-your-own-32-plus-chars}
+      TOKEN_TTL_SECONDS: ${TOKEN_TTL_SECONDS:-900}
+      MAX_SESSIONS_PER_USER: ${MAX_SESSIONS_PER_USER:-3}
+      LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+      LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      EDITOR_PASSWORD: ${EDITOR_PASSWORD:-editor123}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:-viewer123}
+      # Демо: токен восстановления возвращается в ответе, чтобы сценарий
+      # проверялся в браузере без SMTP. В реальном проде поставьте false.
+      REVEAL_RECOVERY_TOKEN: ${REVEAL_RECOVERY_TOKEN:-true}
+    ports:
+      - "3000:3000"
+    volumes:
+      - uploads:/app/src/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  uploads:
