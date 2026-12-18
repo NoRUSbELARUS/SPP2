@@ -1,0 +1,13 @@
+{
+  "name": "slime-arena",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Многопользовательская real-time игра на чистом JavaScript + WebSockets",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

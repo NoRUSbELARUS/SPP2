@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Slime Arena — многопользовательская игра</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="login" class="overlay">
+    <div class="panel">
+      <h1>SLIME ARENA</h1>
+      <p class="lead">Ешь частицы и более мелких игроков, чтобы расти.</p>
+      <input id="nameInput" type="text" maxlength="16" placeholder="Ваше имя" autocomplete="off">
+      <button id="joinBtn" type="button">Войти в игру</button>
+      <p class="hint">Управление: двигайте мышью — капля следует за курсором.<br>Съесть можно игрока, масса которого минимум на 12% меньше вашей.</p>
+    </div>
+  </div>
+
+  <div id="hud" class="panel compact hidden">
+    <div class="hud-row"><span>Масса</span><strong id="massValue">0</strong></div>
+    <div class="hud-row"><span>Место</span><strong id="rankValue">—</strong></div>
+    <div class="hud-row"><span>Игроков</span><strong id="playersValue">0</strong></div>
+  </div>
+
+  <div id="leaderboard" class="panel board hidden">
+    <h2>Лидерборд</h2>
+    <ol id="topList"></ol>
+    <h3>Рекорды за всё время</h3>
+    <ol id="recordList"></ol>
+  </div>
+
+  <div id="status" class="status hidden"></div>
+
+  <div id="death" class="overlay hidden">
+    <div class="panel">
+      <h1>Вас съели!</h1>
+      <p id="deathInfo" class="lead"></p>
+      <button id="respawnBtn" type="button">Снова в игру</button>
+    </div>
+  </div>
+
+  <script src="js/constants.js" defer></script>
+  <script src="js/net.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <script src="js/ui.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
