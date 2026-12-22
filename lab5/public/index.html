@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DataHub — GraphQL агрегатор данных</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>DataHub</h1>
+      <p>Клиент-серверное приложение · GraphQL · 3 источника · 27 000+ записей</p>
+    </div>
+    <div id="health" class="health"></div>
+    <button id="refreshBtn" class="primary" type="button">Обновить источники</button>
+  </header>
+
+  <nav id="tabs" class="tabs"></nav>
+
+  <main class="layout">
+    <aside id="filters" class="panel"></aside>
+
+    <section class="panel">
+      <div class="result-head" id="resultHead"><h2>Обзор</h2></div>
+      <div id="results"></div>
+      <div id="pagination"></div>
+    </section>
+
+    <aside class="panel live">
+      <h3>Live-лента</h3>
+      <p class="muted">Подписки GraphQL: новые посты и комментарии.</p>
+      <div id="liveList"></div>
+    </aside>
+  </main>
+
+  <div id="detail" class="overlay hidden">
+    <div id="detailContent" class="panel detail"></div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/graphql.js" defer></script>
+  <script src="js/views.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
